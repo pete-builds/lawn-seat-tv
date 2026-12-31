@@ -59,6 +59,26 @@
   same('hidden when the button has to go', 'password', pw.type);
   other.remove();
 
+  // Clickable text counts too.
+  var link = document.body.appendChild(document.createElement('span')), by = pw.getBoundingClientRect();
+  link.textContent = 'Forgot?';
+  link.style.cssText = 'position:fixed;cursor:pointer;top:' + (by.top + 10) + 'px;left:' + (by.right + 20) + 'px';
+  dispatchEvent(new Event('resize'));
+  same('no button over clickable text', undefined, button());
+  link.remove();
+
+  // A sign-in dialog centered with a transform.
+  var box = document.body.appendChild(document.createElement('dialog'));
+  box.style.cssText = 'margin:0;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:200px';
+  var inner = box.appendChild(document.createElement('input'));
+  inner.type = 'password';
+  box.showModal();
+  inner.focus();
+  var i = inner.getBoundingClientRect(), k = button().getBoundingClientRect();
+  same('beside the box in a dialog', true, Math.abs(k.left - i.right - 8) < 1 && k.top >= i.top && k.bottom <= i.bottom);
+  box.remove();
+  pw.focus();
+
   // Taken off the page while shown, then put back.
   dispatchEvent(new Event('resize'));
   button().click();

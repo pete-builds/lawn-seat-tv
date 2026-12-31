@@ -52,16 +52,21 @@
     var r = usable(secret);
     if (!r || !onScreen(r) || document.fullscreenElement) return conceal();
     var left = r.right + 8, top = (r.top + r.bottom) / 2 - 18;
-    var taken = left + 150 > innerWidth || [].some.call(document.querySelectorAll(CONTROLS), function (el) {
+    var taken = left + 150 > innerWidth || [].some.call(document.querySelectorAll('*'), function (el) {
       var o = el.getBoundingClientRect();
-      return el !== peek && o.width > 0 && o.left < left + 150 && o.right > left && o.top < top + 36 && o.bottom > top &&
-        getComputedStyle(el).visibility !== 'hidden';
+      return el !== peek && !el.contains(secret) && o.width > 0 && o.left < left + 150 && o.right > left && o.top < top + 36 && o.bottom > top &&
+        getComputedStyle(el).visibility !== 'hidden' &&
+        (el.matches(CONTROLS) || getComputedStyle(el).cursor === 'pointer');
     });
     if (taken) return conceal();
     peek.textContent = secret.type === 'password' ? 'Show password' : 'Hide password';
     peek.style.left = left + 'px';
     peek.style.top = top + 'px';
     peek.style.display = 'block';
+    // In a dialog moved by a transform, "fixed" counts from the dialog. Make up the difference.
+    var at = peek.getBoundingClientRect();
+    peek.style.left = 2 * left - at.left + 'px';
+    peek.style.top = 2 * top - at.top + 'px';
   }
 
   function chosen(el) {
