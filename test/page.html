@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><title>Page test</title>
+<style>input,button{display:block;box-sizing:border-box;width:300px;height:40px;margin:10px 0}</style>
+<form><input id="email"><input id="pw" type="password"><button id="go">Log in</button></form><pre id="out">did not run</pre>
+<script src="../assets/nav.js"></script>
+<script>
+  // Run by test.sh in headless Chrome: the "Show password" button and the check behind Back.
+  var bad = [], pw = document.getElementById('pw'), email = document.getElementById('email');
+  var form = document.querySelector('form'), nav = __tvNav;
+  function same(name, want, got) { if (want !== got) bad.push(name + ': wanted ' + want + ', got ' + got); }
+  function button() {
+    return [].filter.call(document.querySelectorAll('button'), function (b) {
+      return /^(Show|Hide)/.test(b.textContent) && b.style.display !== 'none';
+    })[0];
+  }
+  function boxOn(el) { return Math.abs(nav.where().split(',')[0] / devicePixelRatio - el.getBoundingClientRect().left) < 1; }
+  function type(text) { pw.value = text; pw.dispatchEvent(new Event('input', { bubbles: true })); }
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  same('nothing typed', false, nav.unsent());
+  same('no button yet', undefined, button());
+  pw.focus();
+  type('qWe.9');
+  same('typed', true, nav.unsent());
+  nav.clear(); // As when the keyboard opens.
+  nav.move('right');
+  same('Right reaches the button after typing', true, boxOn(button()));
+  button().click();
+  same('shown', 'text', pw.type);
+  same('typed and shown', true, nav.unsent());
+  nav.move('left');
+  same('Left goes back to the box', true, boxOn(pw));
+  same('still shown', 'text', pw.type);
+  nav.move('down');
+  same('hidden when the remote moves on', 'password', pw.type);
+  button().click();
+  email.focus();
+  same('hidden for another box', 'password', pw.type);
+  pw.focus();
+  button().click();
+  document.dispatchEvent(new Event('visibilitychange'));
+  same('hidden when the app is left', 'password', pw.type);
+  button().click();
+  form.requestSubmit();
+  same('hidden when sent', 'password', pw.type);
+  same('sent', false, nav.unsent());
+  same('value kept', 'qWe.9', pw.value);
+
+  // Another control beside the box, even a narrow one, keeps its place.
+  same('button is there', 'Show password', button().textContent);
+  var other = document.body.appendChild(document.createElement('button')), at = pw.getBoundingClientRect();
+  other.style.cssText = 'position:fixed;margin:0;width:40px;top:' + at.top + 'px;left:' + (at.right + 20) + 'px';
+  dispatchEvent(new Event('resize'));
+  same('no button over another', undefined, button());
+  other.style.visibility = 'hidden';
+  dispatchEvent(new Event('resize'));
+  button().click();
+  same('an unseen one does not count', 'text', pw.type);
+  other.style.visibility = '';
+  dispatchEvent(new Event('resize'));
+  same('hidden when the button has to go', 'password', pw.type);
+  other.remove();
+
+  // Clickable text counts too.
+  var link = document.body.appendChild(document.createElement('span')), by = pw.getBoundingClientRect();
+  link.textContent = 'Forgot?';
+  link.style.cssText = 'position:fixed;cursor:pointer;top:' + (by.top + 10) + 'px;left:' + (by.right + 20) + 'px';
+  dispatchEvent(new Event('resize'));
+  same('no button over clickable text', undefined, button());
+  link.remove();
+
+  // A sign-in dialog centered with a transform.
+  var box = document.body.appendChild(document.createElement('dialog'));
+  box.style.cssText = 'margin:0;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:200px';
+  var inner = box.appendChild(document.createElement('input'));
+  inner.type = 'password';
+  box.showModal();
+  inner.focus();
+  var i = inner.getBoundingClientRect(), k = button().getBoundingClientRect();
+  same('beside the box in a dialog', true, Math.abs(k.left - i.right - 8) < 1 && k.top >= i.top && k.bottom <= i.bottom);
+  box.remove();
+  pw.focus();
+
+  // Taken off the page while shown, then put back.
+  dispatchEvent(new Event('resize'));
+  button().click();
+  pw.remove();
+  dispatchEvent(new Event('resize'));
+  same('hidden when taken off the page', 'password', pw.type);
+  form.insertBefore(pw, document.getElementById('go'));
+  pw.focus();
+
+  // Nothing further left: the box comes back where typing stopped.
+  nav.clear();
+  same('Left after typing', true, nav.move('left') !== 'edge' && boxOn(pw));
+
+  // Two boxes, and a form that is not theirs.
+  type('new');
+  var again = form.appendChild(document.createElement('input'));
+  again.type = 'password';
+  again.focus();
+  again.value = 'x';
+  again.dispatchEvent(new Event('input', { bubbles: true }));
+  again.value = '';
+  same('first of two still unsent', true, nav.unsent());
+  var search = document.body.appendChild(document.createElement('form'));
+  search.addEventListener('submit', function (e) { e.preventDefault(); });
+  search.requestSubmit();
+  same('another form sent', true, nav.unsent());
+  again.remove();
+  pw.focus();
+
+  // A page that signs in by script and only hides its form.
+  type('again');
+  form.style.display = 'none';
+  same('hidden form is not asked about', false, nav.unsent());
+  pw.type = 'hidden';
+  setTimeout(function () {
+    same('button gone with its form', undefined, button());
+    same('a type the page set is left alone', 'hidden', pw.type);
+    document.getElementById('out').textContent = bad.length ? 'FAILED ' + bad.join('; ') : 'page ok';
+  }, 700);
+</script>

@@ -59,6 +59,8 @@ import org.json.JSONException;
 public class MainActivity extends Activity implements Choreographer.FrameCallback {
     private static final String TAG = "LawnSeat";
     private static final long POINTER_MS = 4000;
+    /** How soon a second Back counts as "yes, leave". */
+    private static final long BACK_MS = 2500;
     private static final long HOLD_MS = 700;
     private static final long REPEAT_MS = 170;
     private static final long SONG_POLL_S = 30;
@@ -126,6 +128,7 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
     private boolean okHeld;
     private long lastMove;
     private long lastBack;
+    private int backPress;
     private final Runnable holdOk = this::switchPointer;
     private final Runnable holdBack = () -> {
         backHeld = true;
@@ -427,15 +430,13 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
         }
         this.songs = songs;
         Log.i(TAG, "songs so far: " + songs.size());
-        if (songs.isEmpty()) songsSeen = 0;
         // Songs from before the app started get no cheer.
         if (cheered < 0 || cheered > songs.size()) cheered = songs.size();
         if (songs.isEmpty()) {
+            songsSeen = 0;
             lastCard = null;
             lastSeen = "";
             closeList();
-        }
-        if (songs.isEmpty()) {
             if (!sideShows.isEmpty()) fillSide();
             return;
         }
@@ -829,13 +830,36 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
         if (fullscreen != null) {
             leaveFullscreen();
         } else if (web.canGoBack()) {
-            web.goBack();
-        } else if (SystemClock.uptimeMillis() - lastBack < 2500) {
+            pageBack();
+        } else if (SystemClock.uptimeMillis() - lastBack < BACK_MS) {
             finish();
         } else {
             lastBack = SystemClock.uptimeMillis();
             Toast.makeText(this, "Press Back again to close. Hold Back for settings.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /** Asks before dropping a typed password. A page too busy to answer does not hold Back up. */
+    private void pageBack() {
+        int press = ++backPress;
+        Runnable leave = () -> {
+            if (press != backPress) return; // Already answered.
+            backPress++;
+            lastBack = 0;
+            web.goBack();
+        };
+        pointer.postDelayed(leave, 400);
+        ask("unsent()", typed -> {
+            if (press != backPress) return;
+            if (!"true".equals(typed) || SystemClock.uptimeMillis() - lastBack < BACK_MS) {
+                leave.run();
+                return;
+            }
+            backPress++;
+            lastBack = SystemClock.uptimeMillis();
+            Toast.makeText(this, "Press Back again to leave this page.",
+                    Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override
