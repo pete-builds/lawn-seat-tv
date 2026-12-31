@@ -1,0 +1,152 @@
+# Lawn Seat TV
+
+[![CI](https://github.com/pete-builds/lawn-seat-tv/actions/workflows/ci.yml/badge.svg)](https://github.com/pete-builds/lawn-seat-tv/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Watch a concert website on your TV, with the setlist on screen as it happens.**
+
+Lawn Seat TV is a small web player for Android TV and Google TV. You type in a website, sign in on
+that site's own page, and drive it with your remote. If you add a setlist server, song names pop up
+over the video, and picks from a setlist game set off fireworks when they are played.
+
+![A song name and a celebration over a video](docs/celebration.png)
+
+<sub>The songs and players in these pictures are made up.</sub>
+
+## What you need
+
+| For | You need |
+|---|---|
+| Watching | An Android TV or Google TV (Android 9 or newer), a website, and your own login for it |
+| Song names, setlist and gaps | The address of a setlist server. [Public ones](#setlist-servers) need no key and no setup |
+| Leaderboard, your picks, fireworks | Your player name in that server's setlist game |
+
+## Install
+
+1. Get `lawn-seat-tv.apk` from the [latest release](https://github.com/pete-builds/lawn-seat-tv/releases/latest).
+2. Put it on the TV, one of two ways:
+   - **From a computer:** on the TV, open Settings, About, and press OK on the build number seven
+     times. Turn on USB or network debugging in Developer options. Then, with
+     [adb](https://developer.android.com/tools/releases/platform-tools) on your computer:
+
+     ```bash
+     adb connect YOUR-TV-ADDRESS:5555
+     adb install -r lawn-seat-tv.apk
+     ```
+
+     Choose Allow on the TV when it asks. Some TVs only offer wireless debugging with a pairing
+     code: use `adb pair` first, then connect to the address the TV shows.
+   - **Without a computer:** open the file with a file manager or downloader app on the TV, and
+     allow that app to install unknown apps when the TV asks.
+
+The app is not in the Play Store, so updates are installed the same way.
+
+## Set up
+
+The first time it opens, the app asks for:
+
+![The settings screen](docs/settings.png)
+
+| Box | What to type |
+|---|---|
+| **Website to open** | The address of the site you watch on. It must be https. You can leave out `https://`. |
+| **Setlist server** | Optional. For Phish, type `tweezerpicks.com/mcp`. For Umphrey's McGee, `wappypicks.com/mcp`. [More below](#setlist-servers). The app checks it when you save. |
+| **Your player name** | Optional. Your name in the setlist game, exactly as the game shows it. |
+| **Desktop site** | On at first. The site sees a desktop browser, as with "Desktop site" on a phone. Turn it off if a site looks wrong. |
+
+Then sign in on the website as you would in any browser. **Hold Back** to change these settings later.
+
+## Remote
+
+Arrows jump a box from button to button, and OK selects. Hold OK for a free pointer, for anything
+the box cannot reach. Videos go full screen by themselves. Then:
+
+| Button | Press | Hold |
+|---|---|---|
+| OK | Play or pause | Everything: last song, setlist, leaderboard, your picks |
+| Up | Setlist and the player's buttons | Last song, with its gap, who picked it and the top 3 |
+| Down | Last song again, with its celebration | Leaderboard |
+| Left | Back 10 seconds | Your picks |
+| Right | Ahead 10 seconds | New song names off or on |
+| Back | Close what is open, else leave full screen | |
+
+![Everything on one panel](docs/everything.png)
+
+## Setlist servers
+
+A setlist server answers one question every 30 seconds: what has been played tonight?
+
+**Public ones, free to use:**
+
+| Band | Address to type | Game |
+|---|---|---|
+| Phish | `tweezerpicks.com/mcp` | [Tweezer Picks](https://tweezerpicks.com) |
+| Umphrey's McGee | `wappypicks.com/mcp` | [Wappy Picks](https://www.wappypicks.com) |
+
+These are small fan-run servers with no promise of being up. If one is down, the video still plays.
+
+**Your own:** any [MCP](https://modelcontextprotocol.io) server over Streamable HTTP with these tools
+works, for any band:
+
+| Tool | Used for |
+|---|---|
+| `get_show` | Tonight's songs, in order |
+| `search_songs`, `get_song` | The gap: how many shows since the song was last played |
+
+Two you can run yourself: [mcp-phish](https://github.com/pete-builds/mcp-phish) and
+[mcp-umphreys](https://github.com/pete-builds/mcp-umphreys). For example, on a computer at home that
+stays on during the show, with [Docker](https://docs.docker.com/get-docker/) and a free
+[phish.net API key](https://api.phish.net/keys/):
+
+```bash
+docker run -d --name mcp-phish --restart unless-stopped \
+  -p 3705:3705 -v mcp-phish-cache:/data \
+  -e STUB_MODE=false \
+  -e PHISHNET_API_KEY=your-key \
+  -e HOT_WINDOW_CACHE_TTL_SECONDS=30 \
+  ghcr.io/pete-builds/mcp-phish:latest
+```
+
+Then type that computer's address in the app, like `192.168.1.50:3705`. Do not use `localhost`: on the
+TV that means the TV. The server has no password, so keep it on your home network.
+
+**A game for your friends:** [Open Setlist Stash](https://github.com/pete-builds/open-setlist-stash) is
+the game behind both sites above. Host it with its `/mcp` address turned on, and use that address in
+the app to get picks as well as songs.
+
+## Good to know
+
+- **Spoilers:** a live stream runs behind the room, so new songs are held for 60 seconds. They can
+  still be early or late. Hold Right to turn them off.
+- People type the songs in by hand during the show, so some come late.
+- The show date is New York time, and changes at 6 in the morning.
+- Some sites do not play in every browser or app. This one cannot fix that.
+
+## Privacy
+
+The app has no accounts, ads or tracking. Your settings and sign-in stay on the TV. Your password goes
+only to the website you sign in to. The setlist server sees your internet address, the show date and
+the songs looked up. It does not get your player name or the website you watch.
+
+## Rules of the road
+
+Lawn Seat TV is a browser. It comes with no website, video or account, and it does not record,
+download or unlock anything. Use it with sites you are allowed to use, and follow their terms. It is
+not connected to any band, streaming service or website named here.
+
+## Build it yourself
+
+On macOS or Linux, with JDK 17 and the Android command line tools:
+
+```bash
+sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+bash test.sh
+bash build.sh   # writes build/lawn-seat-tv.apk
+```
+
+The defaults fit Homebrew on a Mac. Elsewhere, set `ANDROID_HOME` and `JAVA_HOME` first. Your build is
+signed with your own key, so remove the release version from the TV before you install it.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
