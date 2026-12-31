@@ -10,6 +10,6 @@ java -cp "$out" io.github.pete_builds.lawnseat.RulesTest
 for f in "$here"/assets/*.js; do node --check "$f"; done
 echo "scripts ok"
 chrome="${CHROME:-$(command -v google-chrome || echo "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")}"
-page="$("$chrome" --headless --disable-gpu --user-data-dir="$out/chrome" --dump-dom "file://$here/test/page.html" 2> /dev/null)"
+page="$("$chrome" --headless --disable-gpu --user-data-dir="$out/chrome" --virtual-time-budget=3000 --dump-dom "file://$here/test/page.html" 2> /dev/null)"
 grep -o '"out">[^<]*' <<< "$page" | cut -c7-
 grep -q '>page ok<' <<< "$page"

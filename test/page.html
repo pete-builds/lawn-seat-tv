@@ -1,35 +1,65 @@
 <!doctype html><meta charset="utf-8"><title>Page test</title>
-<form><input id="email"><input id="pw" type="password"></form><pre id="out">did not run</pre>
+<style>input,button{display:block;box-sizing:border-box;width:300px;height:40px;margin:10px 0}</style>
+<form><input id="email"><input id="pw" type="password"><button id="go">Log in</button></form><pre id="out">did not run</pre>
 <script src="../assets/nav.js"></script>
 <script>
-  // Run by test.sh in headless Chrome: the "Show password" button and the Back check.
+  // Run by test.sh in headless Chrome: the "Show password" button and the check behind Back.
   var bad = [], pw = document.getElementById('pw'), email = document.getElementById('email');
+  var form = document.querySelector('form'), nav = __tvNav;
   function same(name, want, got) { if (want !== got) bad.push(name + ': wanted ' + want + ', got ' + got); }
   function button() {
-    return [].filter.call(document.querySelectorAll('button'), function (b) { return /password/.test(b.textContent); })[0];
+    return [].filter.call(document.querySelectorAll('button'), function (b) {
+      return /^(Show|Hide)/.test(b.textContent) && b.style.display !== 'none';
+    })[0];
   }
-  document.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); });
-  function choose(el) { el.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); }
-  same('nothing typed', false, __tvNav.unsent());
+  function boxOn(el) { return Math.abs(nav.where().split(',')[0] / devicePixelRatio - el.getBoundingClientRect().left) < 1; }
+  function type(text) { pw.value = text; pw.dispatchEvent(new Event('input', { bubbles: true })); }
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  same('nothing typed', false, nav.unsent());
   same('no button yet', undefined, button());
-  choose(pw);
-  pw.value = 'qWe.9';
-  same('typed', true, __tvNav.unsent());
+  pw.focus();
+  type('qWe.9');
+  same('typed', true, nav.unsent());
+  nav.clear(); // As when the keyboard opens.
+  nav.move('right');
+  same('Right reaches the button after typing', true, boxOn(button()));
   button().click();
   same('shown', 'text', pw.type);
-  same('typed and shown', true, __tvNav.unsent());
+  same('typed and shown', true, nav.unsent());
+  nav.move('left');
+  same('Left goes back to the box', true, boxOn(pw));
+  same('still shown', 'text', pw.type);
+  nav.move('down');
+  same('hidden when the remote moves on', 'password', pw.type);
   button().click();
-  same('hidden', 'password', pw.type);
-  button().click();
-  choose(email);
+  email.focus();
   same('hidden for another box', 'password', pw.type);
-  choose(pw);
-  button().click();
-  document.querySelector('form').requestSubmit();
-  same('hidden when sent', 'password', pw.type);
+  pw.focus();
   button().click();
   document.dispatchEvent(new Event('visibilitychange'));
   same('hidden when the app is left', 'password', pw.type);
+  button().click();
+  form.requestSubmit();
+  same('hidden when sent', 'password', pw.type);
+  same('sent', false, nav.unsent());
   same('value kept', 'qWe.9', pw.value);
-  document.getElementById('out').textContent = bad.length ? 'FAILED ' + bad.join('; ') : 'page ok';
+
+  // No free room beside the box: the button goes inside it and leaves the others alone.
+  same('beside', 'Show password', button().textContent);
+  form.style.width = pw.style.width = document.getElementById('go').style.width = innerWidth - 20 + 'px';
+  dispatchEvent(new Event('resize'));
+  var b = button().getBoundingClientRect(), p = pw.getBoundingClientRect();
+  same('inside', true, button().textContent === 'Show' && b.top >= p.top && b.bottom <= p.bottom && b.right <= p.right);
+  nav.clear();
+  nav.move('right');
+  same('Right reaches it inside', true, boxOn(button()));
+
+  // A page that signs in by script and only hides its form.
+  type('again');
+  form.style.display = 'none';
+  same('hidden form is not asked about', false, nav.unsent());
+  setTimeout(function () {
+    same('button gone with its form', undefined, button());
+    document.getElementById('out').textContent = bad.length ? 'FAILED ' + bad.join('; ') : 'page ok';
+  }, 700);
 </script>

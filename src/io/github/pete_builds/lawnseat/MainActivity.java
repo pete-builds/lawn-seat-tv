@@ -128,6 +128,7 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
     private boolean okHeld;
     private long lastMove;
     private long lastBack;
+    private int backPress;
     private final Runnable holdOk = this::switchPointer;
     private final Runnable holdBack = () -> {
         backHeld = true;
@@ -829,22 +830,36 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
         if (fullscreen != null) {
             leaveFullscreen();
         } else if (web.canGoBack()) {
-            ask("unsent()", typed -> {
-                if ("true".equals(typed) && SystemClock.uptimeMillis() - lastBack >= BACK_MS) {
-                    lastBack = SystemClock.uptimeMillis();
-                    Toast.makeText(this, "Press Back again to leave this page. Your password is not sent yet.",
-                            Toast.LENGTH_SHORT).show();
-                } else {
-                    lastBack = 0;
-                    web.goBack();
-                }
-            });
+            pageBack();
         } else if (SystemClock.uptimeMillis() - lastBack < BACK_MS) {
             finish();
         } else {
             lastBack = SystemClock.uptimeMillis();
             Toast.makeText(this, "Press Back again to close. Hold Back for settings.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /** Asks before dropping a typed password. A page too busy to answer does not hold Back up. */
+    private void pageBack() {
+        int press = ++backPress;
+        Runnable leave = () -> {
+            if (press != backPress) return; // Already answered.
+            backPress++;
+            lastBack = 0;
+            web.goBack();
+        };
+        pointer.postDelayed(leave, 400);
+        ask("unsent()", typed -> {
+            if (press != backPress) return;
+            if (!"true".equals(typed) || SystemClock.uptimeMillis() - lastBack < BACK_MS) {
+                leave.run();
+                return;
+            }
+            backPress++;
+            lastBack = SystemClock.uptimeMillis();
+            Toast.makeText(this, "Press Back again to leave this page and clear the password.",
+                    Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override

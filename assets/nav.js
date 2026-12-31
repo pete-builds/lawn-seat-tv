@@ -17,13 +17,15 @@
   var SKIP = '.bmpui-ui-seekbar,.bmpui-ui-volumeslider,.bmpui-ui-playbacktoggle-overlay,' +
     '.bmpui-ui-hugeplaybacktogglebutton,.bmpui-ui-clickoverlay';
 
-  // "Show password", beside the password box in use. It hides the password again when the form is
-  // sent or another box is chosen.
+  // "Show password", at the password box in use. The password is hidden again when it is sent,
+  // when the remote or the cursor moves on, and when its box goes away.
   var secret = null;
+  var edited = null; // a password box typed in since the last submit
+  var watch = 0;
   var peek = document.createElement('button');
   peek.type = 'button';
   peek.style.cssText = 'all:initial;position:fixed;z-index:2147483647;display:none;box-sizing:border-box;' +
-    'width:150px;height:36px;border-radius:8px;background:#1d2a44;color:#fff;font:15px sans-serif;' +
+    'height:36px;border-radius:8px;background:#1d2a44;color:#fff;font:15px sans-serif;' +
     'text-align:center;cursor:pointer';
 
   function mask(hidden) {
@@ -31,15 +33,28 @@
     placePeek();
   }
 
+  // Beside the box when nothing else to press is there, else inside its right end.
   function placePeek() {
-    var r = secret && secret.isConnected ? secret.getBoundingClientRect() : null;
-    var show = !!r && r.width > 0 && !document.fullscreenElement;
-    peek.style.display = show ? 'block' : 'none';
-    if (!show) return;
-    peek.textContent = secret.type === 'password' ? 'Show password' : 'Hide password';
-    var beside = r.right + 158 < innerWidth;
-    peek.style.left = (beside ? r.right + 8 : r.right - 150) + 'px';
-    peek.style.top = (beside ? (r.top + r.bottom) / 2 - 18 : r.bottom + 4) + 'px';
+    peek.style.display = 'none'; // Out of the way while looking at what is there.
+    var r = secret && usable(secret);
+    var show = !!r && onScreen(r) && r.width >= 160 && !document.fullscreenElement;
+    if (!show) {
+      if (secret) secret.type = 'password';
+      if (secret && !secret.isConnected) {
+        clearInterval(watch);
+        secret = null;
+      }
+      return;
+    }
+    var y = (r.top + r.bottom) / 2;
+    var beside = r.right + 158 < innerWidth && [8, 83, 158].every(function (x) {
+      return document.elementsFromPoint(r.right + x, y).every(function (el) { return !el.matches(CONTROLS); });
+    });
+    peek.textContent = (secret.type === 'password' ? 'Show' : 'Hide') + (beside ? ' password' : '');
+    peek.style.width = beside ? '150px' : '64px';
+    peek.style.left = (beside ? r.right + 8 : r.right - 66) + 'px';
+    peek.style.top = y - 18 + 'px';
+    peek.style.display = 'block';
   }
 
   function chosen(el) {
@@ -49,6 +64,8 @@
     secret = el;
     // A modal dialog covers everything outside it.
     (el.closest('dialog') || document.documentElement).appendChild(peek);
+    clearInterval(watch);
+    watch = setInterval(placePeek, 300); // Pages hide and move their forms without a word.
     placePeek();
   }
 
@@ -56,11 +73,17 @@
     peek.addEventListener(type, function (e) {
       e.preventDefault(); // Keeps the cursor in the password box.
       e.stopPropagation();
-      if (type === 'click') mask(secret.type === 'text');
+      if (type === 'click' && secret) mask(secret.type === 'text');
     });
   });
   document.addEventListener('focusin', function (e) { chosen(e.target); }, true);
-  document.addEventListener('submit', function () { mask(true); }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target === secret || e.target.type === 'password') edited = e.target;
+  }, true);
+  document.addEventListener('submit', function () {
+    edited = null;
+    mask(true);
+  }, true);
   document.addEventListener('visibilitychange', function () { mask(true); });
   addEventListener('scroll', placePeek, true);
   addEventListener('resize', placePeek);
@@ -191,18 +214,20 @@
     playing: function () { var v = media(); return !!v && !v.paused && v.readyState > 2; },
     where: function (keep) { if (keep) wake(); return where(); },
     clear: function () { current = null; },
-    // True while a password is typed but not sent, so that Back can ask first.
-    unsent: function () {
-      return [].some.call(document.querySelectorAll('input[type=password]'), function (p) { return !!p.value; }) ||
-        !!secret && secret.isConnected && !!secret.value;
-    },
+    // True while a typed password is on the page and no form was sent, so that Back can ask first.
+    unsent: function () { return !!edited && !!edited.value && !!usable(edited); },
     // Returns the new box, or "edge" when nothing is further that way.
     move: function (dir) {
       wake();
+      // The keyboard takes the box away. Go on from the password box it was typing in.
+      if (!where() && secret && document.activeElement === secret) current = secret;
       var here = where();
       var list = targets();
       var next = here ? best(last, dir, list) : first(list);
+      if (here && current === secret && dir === 'right' && usable(peek)) next = peek;
+      if (here && current === peek && dir === 'left') next = secret;
       if (!next) return here ? 'edge' : '';
+      if (next !== secret && next !== peek) mask(true);
       current = next;
       var r = next.getBoundingClientRect();
       if (r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth) {
