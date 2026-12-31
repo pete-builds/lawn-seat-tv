@@ -21,7 +21,7 @@
   // when the remote or the cursor moves on, and when its box goes away.
   var secret = null;
   var revealed = false; // shown by our button, so ours to hide again
-  var edited = new Set(); // password boxes typed in and not sent
+  var edited = new WeakSet(); // password boxes typed in and not sent
   var watch = 0;
   var peek = document.createElement('button');
   peek.type = 'button';
@@ -29,9 +29,13 @@
     'width:150px;height:36px;border-radius:8px;background:#1d2a44;color:#fff;font:15px sans-serif;' +
     'text-align:center;cursor:pointer';
 
-  function mask() {
+  function conceal() {
     if (revealed && secret.type === 'text') secret.type = 'password';
     revealed = false;
+  }
+
+  function mask() {
+    conceal();
     placePeek();
   }
 
@@ -41,21 +45,19 @@
     if (!secret) return;
     if (!secret.isConnected) {
       clearInterval(watch);
+      conceal();
       secret = null;
-      revealed = false;
       return;
     }
     var r = usable(secret);
-    if (!r || !onScreen(r) || document.fullscreenElement) {
-      if (revealed) mask();
-      return;
-    }
+    if (!r || !onScreen(r) || document.fullscreenElement) return conceal();
     var left = r.right + 8, top = (r.top + r.bottom) / 2 - 18;
     var taken = left + 150 > innerWidth || [].some.call(document.querySelectorAll(CONTROLS), function (el) {
       var o = el.getBoundingClientRect();
-      return el !== peek && o.width > 0 && o.left < left + 150 && o.right > left && o.top < top + 36 && o.bottom > top;
+      return el !== peek && o.width > 0 && o.left < left + 150 && o.right > left && o.top < top + 36 && o.bottom > top &&
+        getComputedStyle(el).visibility !== 'hidden';
     });
-    if (taken) return;
+    if (taken) return conceal();
     peek.textContent = secret.type === 'password' ? 'Show password' : 'Hide password';
     peek.style.left = left + 'px';
     peek.style.top = top + 'px';
@@ -89,7 +91,7 @@
     if (e.target === secret || e.target.type === 'password') edited.add(e.target);
   }, true);
   document.addEventListener('submit', function (e) {
-    edited.forEach(function (el) { if (el.form === e.target) edited.delete(el); });
+    [].forEach.call(e.target.elements, function (el) { edited.delete(el); });
     mask();
   }, true);
   document.addEventListener('visibilitychange', mask);
@@ -225,7 +227,9 @@
     clear: function () { current = null; },
     // True while a typed password is on the page and no form was sent, so that Back can ask first.
     unsent: function () {
-      return Array.from(edited).some(function (el) { return !!el.value && !!usable(el); });
+      return [].some.call(document.querySelectorAll('input'), function (el) {
+        return edited.has(el) && !!el.value && !!usable(el);
+      });
     },
     // Returns the new box, or "edge" when nothing is further that way.
     move: function (dir) {

@@ -50,7 +50,23 @@
   other.style.cssText = 'position:fixed;margin:0;width:40px;top:' + at.top + 'px;left:' + (at.right + 20) + 'px';
   dispatchEvent(new Event('resize'));
   same('no button over another', undefined, button());
+  other.style.visibility = 'hidden';
+  dispatchEvent(new Event('resize'));
+  button().click();
+  same('an unseen one does not count', 'text', pw.type);
+  other.style.visibility = '';
+  dispatchEvent(new Event('resize'));
+  same('hidden when the button has to go', 'password', pw.type);
   other.remove();
+
+  // Taken off the page while shown, then put back.
+  dispatchEvent(new Event('resize'));
+  button().click();
+  pw.remove();
+  dispatchEvent(new Event('resize'));
+  same('hidden when taken off the page', 'password', pw.type);
+  form.insertBefore(pw, document.getElementById('go'));
+  pw.focus();
 
   // Nothing further left: the box comes back where typing stopped.
   nav.clear();
