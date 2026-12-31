@@ -23,6 +23,7 @@ javac -Xlint:all,-deprecation,-options -Werror --release 17 -classpath "$platfor
   "$out"/classes/io/github/pete_builds/lawnseat/*.class
 (cd "$out/dex" && zip -q "$out/base.apk" classes.dex)
 "$tools/zipalign" -f 4 "$out/base.apk" "$out/aligned.apk"
+mkdir -p "$(dirname "$key")"
 [ -f "$key" ] || keytool -genkeypair -keystore "$key" -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS \
   -alias tv -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lawn Seat TV"
 "$tools/apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASS --out "$out/lawn-seat-tv.apk" "$out/aligned.apk"
