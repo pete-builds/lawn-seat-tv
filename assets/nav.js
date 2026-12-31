@@ -17,6 +17,55 @@
   var SKIP = '.bmpui-ui-seekbar,.bmpui-ui-volumeslider,.bmpui-ui-playbacktoggle-overlay,' +
     '.bmpui-ui-hugeplaybacktogglebutton,.bmpui-ui-clickoverlay';
 
+  // "Show password", beside the password box in use. It hides the password again when the form is
+  // sent or another box is chosen.
+  var secret = null;
+  var peek = document.createElement('button');
+  peek.type = 'button';
+  peek.style.cssText = 'all:initial;position:fixed;z-index:2147483647;display:none;box-sizing:border-box;' +
+    'width:150px;height:36px;border-radius:8px;background:#1d2a44;color:#fff;font:15px sans-serif;' +
+    'text-align:center;cursor:pointer';
+
+  function mask(hidden) {
+    if (secret) secret.type = hidden ? 'password' : 'text';
+    placePeek();
+  }
+
+  function placePeek() {
+    var r = secret && secret.isConnected ? secret.getBoundingClientRect() : null;
+    var show = !!r && r.width > 0 && !document.fullscreenElement;
+    peek.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    peek.textContent = secret.type === 'password' ? 'Show password' : 'Hide password';
+    var beside = r.right + 158 < innerWidth;
+    peek.style.left = (beside ? r.right + 8 : r.right - 150) + 'px';
+    peek.style.top = (beside ? (r.top + r.bottom) / 2 - 18 : r.bottom + 4) + 'px';
+  }
+
+  function chosen(el) {
+    if (!el || el === secret || el === peek) return;
+    if (secret) mask(true);
+    if (!el.matches || !el.matches('input[type=password]')) return;
+    secret = el;
+    // A modal dialog covers everything outside it.
+    (el.closest('dialog') || document.documentElement).appendChild(peek);
+    placePeek();
+  }
+
+  ['pointerdown', 'mousedown', 'click'].forEach(function (type) {
+    peek.addEventListener(type, function (e) {
+      e.preventDefault(); // Keeps the cursor in the password box.
+      e.stopPropagation();
+      if (type === 'click') mask(secret.type === 'text');
+    });
+  });
+  document.addEventListener('focusin', function (e) { chosen(e.target); }, true);
+  document.addEventListener('submit', function () { mask(true); }, true);
+  document.addEventListener('visibilitychange', function () { mask(true); });
+  addEventListener('scroll', placePeek, true);
+  addEventListener('resize', placePeek);
+  chosen(document.activeElement);
+
   function onScreen(r) {
     return r.right > 4 && r.bottom > 4 && r.left < innerWidth - 4 && r.top < innerHeight - 4;
   }
@@ -65,6 +114,8 @@
       var r = usable(el);
       if (r) found.push({ el: el, r: r });
     });
+    var extra = !root.contains(peek) && usable(peek);
+    if (extra) found.push({ el: peek, r: extra });
     return found;
   }
 
@@ -140,6 +191,11 @@
     playing: function () { var v = media(); return !!v && !v.paused && v.readyState > 2; },
     where: function (keep) { if (keep) wake(); return where(); },
     clear: function () { current = null; },
+    // True while a password is typed but not sent, so that Back can ask first.
+    unsent: function () {
+      return [].some.call(document.querySelectorAll('input[type=password]'), function (p) { return !!p.value; }) ||
+        !!secret && secret.isConnected && !!secret.value;
+    },
     // Returns the new box, or "edge" when nothing is further that way.
     move: function (dir) {
       wake();

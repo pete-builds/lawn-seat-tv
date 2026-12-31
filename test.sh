@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that need no Android: addresses, event streams, show dates, and that the page scripts parse.
+# Checks that need no Android: addresses, event streams, show dates, and the page scripts in Chrome.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/lawn-seat-XXXXXX")"
@@ -9,3 +9,7 @@ javac -Xlint:all -Werror -d "$out" "$src/Address.java" "$src/Events.java" "$src/
 java -cp "$out" io.github.pete_builds.lawnseat.RulesTest
 for f in "$here"/assets/*.js; do node --check "$f"; done
 echo "scripts ok"
+chrome="${CHROME:-$(command -v google-chrome || echo "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")}"
+page="$("$chrome" --headless --disable-gpu --user-data-dir="$out/chrome" --dump-dom "file://$here/test/page.html" 2> /dev/null)"
+grep -o '"out">[^<]*' <<< "$page" | cut -c7-
+grep -q '>page ok<' <<< "$page"

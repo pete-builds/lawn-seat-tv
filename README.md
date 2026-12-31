@@ -5,10 +5,9 @@
 
 **A web browser for your TV, made for watching concerts, with the setlist on screen as it happens.**
 
-Lawn Seat TV is a small web browser for Android TV and Google TV. Like any browser, it opens the
-website you type in, and you sign in on that site's own page with your own account. It is built for
-a remote and a big screen: arrows jump from button to button, and videos go full screen by
-themselves.
+Lawn Seat TV is a small web browser for Android TV and Google TV. It opens the website you type in,
+and you sign in on that site's own page with your own account. It's built for a remote: arrows jump
+from button to button, and videos go full screen by themselves.
 
 If you add a setlist server, song names pop up over the video, and picks from a setlist game set off
 fireworks when they are played.
@@ -20,13 +19,13 @@ fireworks when they are played.
 ## It is a browser
 
 - It uses Android's built-in web engine, WebView, to show the site's own pages and the site's own player.
-- It comes with no website, video or account. You choose where to go, as in any browser.
-- Sites that need a subscription or a purchase still need one. The app does not get around sign-ins,
-  payments or copy protection, and it does not record or download video.
+- It comes with no website, video or account. You choose where to go.
+- Sites that need a subscription or a purchase still need one. The app doesn't get around sign-ins,
+  payments or copy protection, and it doesn't record or download video.
 - What it adds is on your screen only: remote control, automatic full screen, and the setlist, which
   comes from a separate server and not from the website.
 
-As with any browser, use it with sites you are allowed to use, and follow their terms. Lawn Seat TV is
+Use it with sites you are allowed to use, and follow their terms. Lawn Seat TV is
 not connected to any band, streaming service or website.
 
 ## What you need
@@ -55,7 +54,7 @@ not connected to any band, streaming service or website.
    - **Without a computer:** open the file with a file manager or downloader app on the TV, and
      allow that app to install unknown apps when the TV asks.
 
-The app is not in the Play Store, so updates are installed the same way.
+The app isn't in the Play Store, so install updates the same way. Your settings and sign-in stay.
 
 ## Set up
 
@@ -70,12 +69,16 @@ The first time it opens, the app asks for:
 | **Your player name** | Optional. Your name in the setlist game, exactly as the game shows it. |
 | **Desktop site** | On at first. The site sees a desktop browser, as with "Desktop site" on a phone. Turn it off if a site looks wrong. |
 
-Then sign in on the website as you would in any browser. **Hold Back** to change these settings later.
+Then sign in on the website. To check what you typed, close the keyboard with Back, press Right from
+the password box and choose **Show password**. If the page comes back with the password box empty, the
+site most likely refused the sign-in: look for its message near the top.
+
+**Hold Back** to change these settings later.
 
 ## Remote
 
-Arrows jump a box from button to button, and OK selects. Hold OK for a free pointer, for anything
-the box cannot reach. Videos go full screen by themselves. Then:
+On a page, arrows move a box between buttons and OK selects. Hold OK for a free pointer, for anything
+the box can't reach. Over a full screen video:
 
 | Button | Press | Hold |
 |---|---|---|
@@ -90,7 +93,7 @@ the box cannot reach. Videos go full screen by themselves. Then:
 
 ## Setlist servers
 
-A setlist server answers one question every 30 seconds: what has been played tonight?
+During a full screen video, the app asks the setlist server for tonight's songs every 30 seconds.
 
 **Public ones, free to use:**
 
@@ -123,7 +126,7 @@ docker run -d --name mcp-phish --restart unless-stopped \
   ghcr.io/pete-builds/mcp-phish:latest
 ```
 
-Then type that computer's address in the app, like `192.168.1.50:3705`. Do not use `localhost`: on the
+Then type that computer's address in the app, like `192.168.1.50:3705`. Don't use `localhost`: on the
 TV that means the TV. The server has no password, so keep it on your home network.
 
 **A game for your friends:** [Open Setlist Stash](https://github.com/pete-builds/open-setlist-stash) is
@@ -136,13 +139,13 @@ the app to get picks as well as songs.
   still be early or late. Hold Right to turn them off.
 - People type the songs in by hand during the show, so some come late.
 - The show date is New York time, and changes at 6 in the morning.
-- Some sites do not play in every browser. This one is no exception.
+- Some sites won't play here, because they support only certain browsers.
 
 ## Privacy
 
 The app has no accounts, ads or tracking. Your settings and sign-in stay on the TV. Your password goes
 only to the website you sign in to. The setlist server sees your internet address, the show date and
-the songs looked up. It does not get your player name or the website you watch.
+the songs looked up. It doesn't get your player name or the website you watch.
 
 ## Build it yourself
 

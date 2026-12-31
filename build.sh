@@ -16,7 +16,7 @@ mkdir -p "$out/classes" "$out/dex" "$out/gen"
 
 "$tools/aapt2" compile --dir "$here/res" -o "$out/res.zip"
 "$tools/aapt2" link -o "$out/base.apk" -I "$platform" -A "$here/assets" --manifest "$here/AndroidManifest.xml" \
-  --java "$out/gen" --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1.0 "$out/res.zip"
+  --java "$out/gen" --min-sdk-version 28 --target-sdk-version 34 --version-code 2 --version-name 0.1.1 "$out/res.zip"
 javac -Xlint:all,-deprecation,-options -Werror --release 17 -classpath "$platform" -d "$out/classes" \
   "$here"/src/io/github/pete_builds/lawnseat/*.java "$out"/gen/io/github/pete_builds/lawnseat/R.java
 "$tools/d8" --release --min-api 28 --lib "$platform" --output "$out/dex" \

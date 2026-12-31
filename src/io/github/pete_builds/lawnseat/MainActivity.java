@@ -59,6 +59,8 @@ import org.json.JSONException;
 public class MainActivity extends Activity implements Choreographer.FrameCallback {
     private static final String TAG = "LawnSeat";
     private static final long POINTER_MS = 4000;
+    /** How soon a second Back counts as "yes, leave". */
+    private static final long BACK_MS = 2500;
     private static final long HOLD_MS = 700;
     private static final long REPEAT_MS = 170;
     private static final long SONG_POLL_S = 30;
@@ -427,15 +429,13 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
         }
         this.songs = songs;
         Log.i(TAG, "songs so far: " + songs.size());
-        if (songs.isEmpty()) songsSeen = 0;
         // Songs from before the app started get no cheer.
         if (cheered < 0 || cheered > songs.size()) cheered = songs.size();
         if (songs.isEmpty()) {
+            songsSeen = 0;
             lastCard = null;
             lastSeen = "";
             closeList();
-        }
-        if (songs.isEmpty()) {
             if (!sideShows.isEmpty()) fillSide();
             return;
         }
@@ -829,8 +829,17 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
         if (fullscreen != null) {
             leaveFullscreen();
         } else if (web.canGoBack()) {
-            web.goBack();
-        } else if (SystemClock.uptimeMillis() - lastBack < 2500) {
+            ask("unsent()", typed -> {
+                if ("true".equals(typed) && SystemClock.uptimeMillis() - lastBack >= BACK_MS) {
+                    lastBack = SystemClock.uptimeMillis();
+                    Toast.makeText(this, "Press Back again to leave this page. Your password is not sent yet.",
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    lastBack = 0;
+                    web.goBack();
+                }
+            });
+        } else if (SystemClock.uptimeMillis() - lastBack < BACK_MS) {
             finish();
         } else {
             lastBack = SystemClock.uptimeMillis();
