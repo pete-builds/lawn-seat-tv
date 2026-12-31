@@ -857,7 +857,7 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
             }
             backPress++;
             lastBack = SystemClock.uptimeMillis();
-            Toast.makeText(this, "Press Back again to leave this page and clear the password.",
+            Toast.makeText(this, "Press Back again to leave this page.",
                     Toast.LENGTH_SHORT).show();
         });
     }
