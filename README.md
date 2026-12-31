@@ -3,15 +3,31 @@
 [![CI](https://github.com/pete-builds/lawn-seat-tv/actions/workflows/ci.yml/badge.svg)](https://github.com/pete-builds/lawn-seat-tv/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Watch a concert website on your TV, with the setlist on screen as it happens.**
+**A web browser for your TV, made for watching concerts, with the setlist on screen as it happens.**
 
-Lawn Seat TV is a small web player for Android TV and Google TV. You type in a website, sign in on
-that site's own page, and drive it with your remote. If you add a setlist server, song names pop up
-over the video, and picks from a setlist game set off fireworks when they are played.
+Lawn Seat TV is a small web browser for Android TV and Google TV. Like any browser, it opens the
+website you type in, and you sign in on that site's own page with your own account. It is built for
+a remote and a big screen: arrows jump from button to button, and videos go full screen by
+themselves.
+
+If you add a setlist server, song names pop up over the video, and picks from a setlist game set off
+fireworks when they are played.
 
 ![A song name and a celebration over a video](docs/celebration.png)
 
 <sub>The songs and players in these pictures are made up.</sub>
+
+## It is a browser
+
+- It uses Android's built-in web engine, WebView, to show the site's own pages and the site's own player.
+- It comes with no website, video or account. You choose where to go, as in any browser.
+- Sites that need a subscription or a purchase still need one. The app does not get around sign-ins,
+  payments or copy protection, and it does not record or download video.
+- What it adds is on your screen only: remote control, automatic full screen, and the setlist, which
+  comes from a separate server and not from the website.
+
+As with any browser, use it with sites you are allowed to use, and follow their terms. Lawn Seat TV is
+not connected to any band, streaming service or website.
 
 ## What you need
 
@@ -120,19 +136,13 @@ the app to get picks as well as songs.
   still be early or late. Hold Right to turn them off.
 - People type the songs in by hand during the show, so some come late.
 - The show date is New York time, and changes at 6 in the morning.
-- Some sites do not play in every browser or app. This one cannot fix that.
+- Some sites do not play in every browser. This one is no exception.
 
 ## Privacy
 
 The app has no accounts, ads or tracking. Your settings and sign-in stay on the TV. Your password goes
 only to the website you sign in to. The setlist server sees your internet address, the show date and
 the songs looked up. It does not get your player name or the website you watch.
-
-## Rules of the road
-
-Lawn Seat TV is a browser. It comes with no website, video or account, and it does not record,
-download or unlock anything. Use it with sites you are allowed to use, and follow their terms. It is
-not connected to any band, streaming service or website named here.
 
 ## Build it yourself
 
