@@ -69,9 +69,11 @@ The first time it opens, the app asks for:
 | **Your player name** | Optional. Your name in the setlist game, exactly as the game shows it. |
 | **Desktop site** | On at first. The site sees a desktop browser, as with "Desktop site" on a phone. Turn it off if a site looks wrong. |
 
-Then sign in on the website. To check what you typed, close the keyboard with Back, press Right from
-the password box and choose **Show password** (it's there when the page has room for it). If the page comes back with the password box empty, the
-site most likely refused the sign-in: look for its message near the top.
+Then sign in on the website. If the page comes back with the password box empty, the site most likely
+refused the sign-in: look for its message near the top.
+
+In 0.1.1 and newer you can check what you typed: close the keyboard with Back, press Right from the
+password box and choose **Show password**. It's there when the page has room for it.
 
 **Hold Back** to change these settings later.
 
