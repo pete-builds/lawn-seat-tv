@@ -5,6 +5,11 @@
 
 **A web browser for your TV, made for watching concerts, with the setlist on screen as it happens.**
 
+> **Leaderboard empty, or "The picks have not loaded yet"? Get the new version.** The setlist game's page
+> changed on January 1, 2027, and versions 0.1.0 and 0.1.1 were not built to read it. Get 0.1.2 or later from
+> the [latest release](https://github.com/pete-builds/lawn-seat-tv/releases/latest) and install it over the old
+> one. Your settings and sign-in stay.
+
 Lawn Seat TV is a small web browser for Android TV and Google TV. It opens the website you type in,
 and you sign in on that site's own page with your own account. It's built for a remote: arrows jump
 from button to button, and videos go full screen by themselves.
