@@ -66,7 +66,7 @@ public class MainActivity extends Activity implements Choreographer.FrameCallbac
     private static final long SONG_POLL_S = 30;
     /** Every card and panel closes by itself after this long. Back closes them sooner. */
     private static final long CARD_MS = 30000;
-    private static final long PILL_MS = 10000;
+    private static final long PILL_MS = 40000;
     /** A live stream can run a minute or two behind the room, so a prompt setlist gives songs away. */
     private static final long SONG_HOLD_MS = 60000;
 
