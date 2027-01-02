@@ -16,8 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -39,9 +37,6 @@ class Setlist {
         }
     }
 
-    private static final Pattern PLAYER = Pattern.compile(
-            "<a href=\"/u/[^\"]*\">([^<]*)</a>.*?<td class=\"muted\">([^<]*)</td>"
-                    + "\\s*<td class=\"muted\">([^<]*)</td>", Pattern.DOTALL);
     private static final long PICKS_NS = 5 * 60 * 1_000_000_000L;
     private final String server;
     /** Whose picks "my picks" shows. */
@@ -249,13 +244,10 @@ class Setlist {
         c.setReadTimeout(8000);
         try {
             if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
-            Map<String, List<String>> all = new LinkedHashMap<>();
-            Matcher m = PLAYER.matcher(read(c));
-            while (m.find()) {
-                List<String> songs = new ArrayList<>();
-                for (String s : m.group(2).split(",")) songs.add(s.trim());
-                songs.add(m.group(3).trim());
-                all.put(m.group(1).trim(), songs);
+            String page = read(c);
+            Map<String, List<String>> all = PicksPage.read(page);
+            if (all.isEmpty() && PicksPage.hasPlayers(page)) {
+                throw new IOException("the game's page has players, but none could be read");
             }
             picks = all;
             picksDate = date;

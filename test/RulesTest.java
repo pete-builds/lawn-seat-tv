@@ -56,6 +56,21 @@ final class RulesTest {
         // The nights the clocks change, in spring and in fall.
         same("2027-03-14", ShowDay.at(ZonedDateTime.parse("2027-03-14T06:30:00-04:00")));
         same("2027-11-06", ShowDay.at(ZonedDateTime.parse("2027-11-07T05:30:00-05:00")));
+        // The game's page before and after 2027-01-01, when each pick got its own tag.
+        String old = "<tr><td class=\"who\"><a href=\"/u/ann\">ann</a></td><td class=\"num\">2</td>"
+                + "<td class=\"muted\">maze, 46-days</td>\n<td class=\"muted\">loving-cup</td></tr>";
+        String tagged = "<table class=\"leaderboard picks-table\"><tr><td class=\"who\"><a href=\"/u/ann\">ann</a>"
+                + " <span class=\"me-tag\">you</span></td><td class=\"num\">2</td>"
+                + "<td class=\"picks muted\" data-label=\"Picks\"><span class=\"pick pick-hit\">maze</span>"
+                + "<span class=\"pick-hit-note\"> (scored)</span>, <span class=\"pick\">46-days</span></td>\n"
+                + "<td class=\"encore muted\" data-label=\"Encore call\"><span class=\"pick\">loving-cup</span></td></tr>"
+                + "<tr><td class=\"who\"><a href=\"/u/bob\">bob</a></td><td class=\"num\">0</td>"
+                + "<td class=\"picks muted\"><span class=\"pick\">sand</span></td>"
+                + "<td class=\"encore muted\"><span class=\"pick\">ghost</span></td></tr></table>";
+        same("{ann=[maze, 46-days, loving-cup]}", PicksPage.read(old).toString());
+        same("{ann=[maze, 46-days, loving-cup], bob=[sand, ghost]}", PicksPage.read(tagged).toString());
+        same("true", "" + PicksPage.hasPlayers(tagged));
+        same("{}", PicksPage.read("<p class=\"muted\">No predictions submitted for this show.</p>").toString());
         if (failed > 0) System.exit(1);
         System.out.println("rules ok");
     }
